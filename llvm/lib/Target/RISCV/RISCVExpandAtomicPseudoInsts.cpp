@@ -558,7 +558,7 @@ static unsigned getSCForRMWCapY(bool PtrIsCap, AtomicOrdering Ordering) {
   case AtomicOrdering::Acquire:
     return PtrIsCap ? RISCV::CSC_Y_AQ : RISCV::SC_Y_AQ;
   case AtomicOrdering::Release:
-    return PtrIsCap ? RISCV::CSC_Y : RISCV::SC_C;
+    return PtrIsCap ? RISCV::CSC_Y : RISCV::SC_Y;
   case AtomicOrdering::AcquireRelease:
     return PtrIsCap ? RISCV::CSC_Y_AQ : RISCV::SC_Y_AQ;
   case AtomicOrdering::SequentiallyConsistent:
@@ -1086,7 +1086,9 @@ bool RISCVExpandAtomicPseudo::expandAtomicMinMaxOp(
     //   mv scratch, incr
     if (VT.isFatPointer())
       BuildMI(LoopIfBodyMBB, DL,
-              TII->get(HasZCheriPurecap ? RISCV::CMV : RISCV::CMove),
+              TII->get(HasY               ? RISCV::YMV
+                       : HasZCheriPurecap ? RISCV::CMV
+                                          : RISCV::CMove),
               ScratchReg)
           .addReg(DestReg);
     else
